@@ -6,10 +6,13 @@ services:
       dockerfile: docker/php/Dockerfile
     environment:
       DB_HOST: mysql
+      DB_PASSWORD: root
     volumes:
       - .:/var/www/html
     depends_on:
-      - mysql
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
     user: "1000:1000"
 
   nginx:
@@ -30,6 +33,12 @@ services:
     environment:
       MYSQL_DATABASE: zolotyi_vik
       MYSQL_ROOT_PASSWORD: root
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -proot --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
     volumes:
       - mysql_data:/var/lib/mysql
 
